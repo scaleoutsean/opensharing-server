@@ -8,7 +8,7 @@ The OpenSharing Server is Go-based and distributed as a free binary release (Lin
 
 Tested object stores: 
 
-- Versity S3 Gateway 1.8.0+ (also with post-release commits (up to at least Sep 9, 2026) required for STS AssumeRoleWithWebIdentity/Iceberg, via its standalone IAM/OIDC service), 1.7.0 (with S3/RDMA as of [8bd73a4](https://github.com/versity/versitygw/commit/8bd73a45eea3bce090e89e8fc97ad2ccfdf1b935) from early August 2026) and 1.6.0
+- Versity S3 Gateway 1.8.0 (also with post-release commits (up to at least Sep 9, 2026) required for STS AssumeRoleWithWebIdentity/Iceberg, via its standalone IAM/OIDC service), 1.7.0 (with S3/RDMA as of [8bd73a4](https://github.com/versity/versitygw/commit/8bd73a45eea3bce090e89e8fc97ad2ccfdf1b935) from early August 2026) and 1.6.0
 - StorageGRID 12.1, 12.0 (also required for STS AssumeRole/Iceberg)
 
 ## Features
@@ -23,6 +23,8 @@ Tested object stores:
   - StorageGRID 12.0/12.1: classic **AssumeRole**
   - Versity S3 Gateway 1.8.0+: **AssumeRoleWithWebIdentity**, backed by VGW's own standalone IAM/OIDC service
 - Supports S3/RDMA (**only** with Versity S3 Gateway with S3/RDMA)
+- Optional `admin-api` sidecar and end-user `/wizard` page for publishing shares and generating
+  `profile.share` files without hand-editing YAML (see [MANAGEMENT.md](MANAGEMENT.md))
  
 Data paths:
 
@@ -42,6 +44,12 @@ Other OpenSharing objects aren't implemented yet because I haven't needed them. 
 - NetApp StorageGRID: OpenSharing access to Tables, Volumes (buckets) for zero-copy analytics, machine learning, and general file sharing
 
 Currently neither StorageGRID nor E-Series have an official solution for OpenSharing. This server is the first to offer a working implementation and it enables early testing and development using standard, open APIs.
+
+**Publishing shares and generating `profile.share` files without hand-editing YAML?** See
+[MANAGEMENT.md](MANAGEMENT.md) for the `admin-api` sidecar (live-verifies bucket/prefix listing
+before publishing and offers read-only STS diagnostics) and the end-user `/wizard` page
+(paste a bearer token, download a `profile.share`).
+
 
 ## Get started 
 
@@ -125,6 +133,8 @@ If the server starts as expected, skip to Evaluation section.
 **NOTE:** There are no "sample" Iceberg tables because these are dynamic and can't be just "uploaded". However, you need to create some and edit `./config/shares.yaml` - there is one Iceberg share there that serves as an example. See an API and client walk-through further below.
 
 Iceberg tables' `loadTable` response includes short-lived, request-scoped S3 credentials instead of a presigned URL, because Iceberg clients read manifest/data files directly from the URIs in `metadata.json`. OpenSharing supports two interchangeable providers for vending those credentials - pick the one that matches your backend. Both build the *same* read-only, bucket+prefix-scoped session policy for each `loadTable` call; only how the caller is authenticated to STS differs.
+
+Bucket listing is restricted to the configured table prefix as well as object reads. A table at the bucket root (an empty prefix) grants read and list access to the whole bucket. Prefixes containing IAM wildcard characters (`*`, `?`) or policy-variable syntax (`${`) are rejected when issuing credentials.
 
 | | StorageGRID: `assume_role` | Versity S3 Gateway 1.8.0+: `assume_role_web_identity` |
 |---|---|---|

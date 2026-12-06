@@ -1,50 +1,96 @@
 tenants:
-  - name: default
-    shares:
-      - name: report-share
-        recipients:
-          oidcEmails:
-            - alice@example.com
-          oidcSubjects: []
-          oidcGroups:
-            - beegfs-admins
-        schemas:
-          - name: report-schema
-            tables:
-              - name: report_table
-                format: parquet
-                storageLocation: s3://default-bucket/tables/
-                singleObject: test-object.parquet
-                schemaString: '{"type":"struct","fields":[{"name":"A","type":"long","nullable":true,"metadata":{}},{"name":"B","type":"long","nullable":true,"metadata":{}},{"name":"C","type":"long","nullable":true,"metadata":{}},{"name":"D","type":"long","nullable":true,"metadata":{}}]}'
-      - name: analytics-share
-        recipients:
-          oidcEmails:
-            - alice@example.com
-          oidcSubjects: []
-          oidcGroups:
-            - beegfs-admins
-        schemas:
-          - name: analytics-schema
-            tables:  
-              - name: iot_silver_table
-                format: parquet
-                storageLocation: s3://default-bucket/tables/iot_silver_table/
-                schemaString: '{"type":"struct","fields":[{"name":"device_id","type":"string","nullable":true,"metadata":{}},{"name":"Temperature","type":"double","nullable":true,"metadata":{}},{"name":"target","type":"double","nullable":true,"metadata":{}}]}'
-              - name: iceberg_demo_table
-                format: iceberg
-                storageLocation: s3://example/warehouse/01a065f4-62da-7dc2-8b59-0f770e1cda4f/
-              - name: vgw_iceberg_demo_table
-                format: iceberg
-                storageLocation: s3://iceberg-vgw-bucket/warehouse/vgw_ns/vgw_demo_table/
-      - name: files-share
-        recipients:
-          oidcEmails:
-            - bob@example.com
-          oidcSubjects: []
-        schemas:
-          - name: log-schema
-            volumes:
-              - name: docs-dir
-                storageLocation: s3://default-bucket/volumes/
-                include: ["*.log"]
-                exclude: [".internal/*"]
+    - name: default
+      shares:
+        - name: report-share
+          id: share:default:report-share
+          recipients:
+            oidcEmails:
+                - alice@example.com
+            oidcSubjects: []
+            oidcGroups:
+                - beegfs-admins
+          schemas:
+            - name: report-schema
+              tables:
+                - name: report_table
+                  id: table:default:report-share:report-schema:report_table
+                  format: parquet
+                  storageLocation: s3://default-bucket/tables/
+                  bucket: default-bucket
+                  prefix: tables/
+                  schemaString: '{"type":"struct","fields":[{"name":"A","type":"long","nullable":true,"metadata":{}},{"name":"B","type":"long","nullable":true,"metadata":{}},{"name":"C","type":"long","nullable":true,"metadata":{}},{"name":"D","type":"long","nullable":true,"metadata":{}}]}'
+                  singleObject: test-object.parquet
+                  singleObjectSize: 0
+                  metadataLocation: ""
+              volumes: []
+        - name: analytics-share
+          id: share:default:analytics-share
+          recipients:
+            oidcEmails:
+                - alice@example.com
+            oidcSubjects: []
+            oidcGroups: []
+          schemas:
+            - name: analytics-schema
+              tables:
+                - name: iot_silver_table
+                  id: table:default:analytics-share:analytics-schema:iot_silver_table
+                  format: parquet
+                  storageLocation: s3://default-bucket/tables/iot_silver_table/
+                  bucket: default-bucket
+                  prefix: tables/iot_silver_table/
+                  schemaString: '{"type":"struct","fields":[{"name":"device_id","type":"string","nullable":true,"metadata":{}},{"name":"Temperature","type":"double","nullable":true,"metadata":{}},{"name":"target","type":"double","nullable":true,"metadata":{}}]}'
+                  singleObject: ""
+                  singleObjectSize: 0
+                  metadataLocation: ""
+                - name: iceberg_demo_table
+                  id: table:default:analytics-share:analytics-schema:iceberg_demo_table
+                  format: iceberg
+                  storageLocation: s3://example/warehouse/01a065f4-62da-7dc2-8b59-0f770e1cda4f/
+                  bucket: example
+                  prefix: warehouse/01a065f4-62da-7dc2-8b59-0f770e1cda4f/
+                  schemaString: ""
+                  singleObject: ""
+                  singleObjectSize: 0
+                  metadataLocation: ""
+                - name: vgw_iceberg_demo_table
+                  id: table:default:analytics-share:analytics-schema:vgw_iceberg_demo_table
+                  format: iceberg
+                  storageLocation: s3://iceberg-vgw-bucket/warehouse/vgw_ns/vgw_demo_table/
+                  bucket: iceberg-vgw-bucket
+                  prefix: warehouse/vgw_ns/vgw_demo_table/
+                  schemaString: ""
+                  singleObject: ""
+                  singleObjectSize: 0
+                  metadataLocation: ""
+                - name: logs
+                  id: table:default:analytics-share:analytics-schema:logs
+                  format: parquet
+                  storageLocation: s3://example/sgac/
+                  bucket: example
+                  prefix: sgac/
+                  schemaString: ""
+                  singleObject: logs.parquet
+                  singleObjectSize: 0
+                  metadataLocation: ""
+              volumes: []
+        - name: files-share
+          id: share:default:files-share
+          recipients:
+            oidcEmails:
+                - bob@example.com
+            oidcSubjects: []
+            oidcGroups: []
+          schemas:
+            - name: log-schema
+              tables: []
+              volumes:
+                - name: docs-dir
+                  id: volume:default:files-share:log-schema:docs-dir
+                  storageLocation: s3://default-bucket/volumes/
+                  bucket: default-bucket
+                  prefix: volumes/
+                  include:
+                    - '*.log'
+                  exclude:
+                    - .internal/*
